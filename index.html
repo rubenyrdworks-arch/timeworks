@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1400ff">
+<title>TIME.Works</title>
+<link rel="manifest" href="manifest.json">
+<style>
+
+
+  :root {
+    --bg: #1400ff;
+    --surface: rgba(255,255,255,0.12);
+    --border: rgba(255,255,255,0.25);
+    --border-focus: rgba(255,255,255,0.8);
+    --text: #ffffff;
+    --muted: rgba(255,255,255,0.55);
+    --accent: #ffffff;
+    --error: #ffaaaa;
+    --radius: 10px;
+    --font: Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 16px;
+    min-height: 100dvh;
+    padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+  }
+
+  .logo {
+    font-family: var(--font);
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: 0.02em;
+    color: #ffffff;
+    text-transform: uppercase;
+  }
+
+  .logo span { opacity: 1; font-weight: 700; font-size: 20px; }
+
+  .date-display {
+    font-family: var(--font);
+    font-weight: 300;
+    font-size: 12px;
+    color: rgba(255,255,255,0.55);
+  }
+
+  main { padding: 28px 24px; max-width: 480px; margin: 0 auto; }
+
+  .field { margin-bottom: 20px; }
+
+  label {
+    display: block;
+    font-family: var(--font);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.55);
+    margin-bottom: 8px;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: var(--radius);
+    color: #ffffff;
+    font-family: var(--font);
+    font-weight: 400;
+    font-size: 16px;
+    padding: 14px 16px;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  input::placeholder { color: rgba(255,255,255,0.35); }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: rgba(255,255,255,0.8);
+    background: rgba(255,255,255,0.18);
+  }
+
+  /* date/time input color fix on iOS/Chrome */
+  input[type="date"], input[type="time"] { color-scheme: dark; }
+
+  .time-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    align-items: end;
+  }
+
+  .time-row .field { margin-bottom: 0; }
+
+  .duration-badge {
+    display: none;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.4);
+    color: #ffffff;
+    font-family: var(--font);
+    font-weight: 300;
+    font-size: 13px;
+    padding: 8px 14px;
+    border-radius: var(--radius);
+    text-align: center;
+    margin-top: 10px;
+  }
+
+  .duration-badge.visible { display: block; }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='rgba(255,255,255,0.6)' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    padding-right: 40px;
+  }
+
+  select option { background: #1400ff; color: #fff; }
+
+  textarea { resize: none; min-height: 80px; line-height: 1.5; }
+
+  .person-chips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .chip {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 20px;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-family: var(--font);
+    font-weight: 400;
+    cursor: pointer;
+    transition: all 0.12s;
+    color: rgba(255,255,255,0.75);
+  }
+
+  .chip.active {
+    background: #ffffff;
+    border-color: #ffffff;
+    color: #1400ff;
+    font-weight: 700;
+  }
+
+  .submit-btn {
+    width: 100%;
+    background: #ffffff;
+    color: #1400ff;
+    border: none;
+    border-radius: var(--radius);
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 18px;
+    cursor: pointer;
+    margin-top: 28px;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+
+  .submit-btn:active { transform: scale(0.98); opacity: 0.85; }
+  .submit-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+  .status {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-family: var(--font);
+    text-align: center;
+    display: none;
+  }
+
+  .status.success {
+    display: block;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.4);
+    color: #ffffff;
+  }
+
+  .status.error {
+    display: block;
+    background: rgba(255,100,100,0.2);
+    border: 1px solid rgba(255,150,150,0.5);
+    color: #ffcccc;
+  }
+
+  .divider {
+    height: 1px;
+    background: rgba(255,255,255,0.2);
+    margin: 28px 0;
+  }
+
+  .section-title {
+    font-family: var(--font);
+    font-size: 10px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.55);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  select.loading { color: rgba(255,255,255,0.4); }
+
+  .mode-toggle {
+    display: flex;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: var(--radius);
+    padding: 3px;
+    margin-bottom: 16px;
+  }
+
+  .mode-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.55);
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 400;
+    padding: 9px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .mode-btn.active {
+    background: #ffffff;
+    color: #1400ff;
+    font-weight: 700;
+  }
+
+  .time-panel { display: none; }
+  .time-panel.visible { display: block; }
+
+  .stunden-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .std-btn {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: var(--radius);
+    color: rgba(255,255,255,0.8);
+    font-family: var(--font);
+    font-weight: 300;
+    font-size: 13px;
+    padding: 13px 6px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.12s;
+  }
+
+  .std-btn:active { transform: scale(0.95); }
+
+  .std-btn.active {
+    background: #ffffff;
+    border-color: #ffffff;
+    color: #1400ff;
+    font-weight: 700;
+  }
+
+</style>
+</head>
+<body>
+
+<header>
+  <span class="logo">TIME<span>.</span>Works</span>
+  <span class="date-display" id="date-display"></span>
+</header>
+
+<main>
+  <p class="section-title">Neuer Eintrag</p>
+
+  <!-- Person -->
+  <div class="field">
+    <label>Person</label>
+    <div class="person-chips" id="person-chips">
+      <button class="chip" data-name="Ruben" onclick="selectPerson(this)">Ruben</button>
+      <button class="chip" data-name="Yacin" onclick="selectPerson(this)">Yacin</button>
+      <button class="chip" data-name="David" onclick="selectPerson(this)">David</button>
+      <button class="chip" data-name="P1" onclick="selectPerson(this)">P1</button>
+      <button class="chip" data-name="P2" onclick="selectPerson(this)">P2</button>
+      <button class="chip" data-name="P3" onclick="selectPerson(this)">P3</button>
+    </div>
+  </div>
+
+  <!-- Datum -->
+  <div class="field">
+    <label>Datum</label>
+    <input type="date" id="datum">
+  </div>
+
+  <!-- Projekt -->
+  <div class="field">
+    <label>Projekt</label>
+    <select id="projekt" class="loading">
+      <option value="">Wird geladen…</option>
+    </select>
+  </div>
+
+  <!-- Tätigkeit -->
+  <div class="field">
+    <label>Tätigkeit</label>
+    <select id="taetigkeit" class="loading">
+      <option value="">Wird geladen…</option>
+    </select>
+  </div>
+
+  <!-- Zeit-Modus Toggle -->
+  <div class="field">
+    <label>Zeiterfassung</label>
+    <div class="mode-toggle">
+      <button class="mode-btn active" id="btn-vonbis" onclick="setMode('vonbis')">Von / Bis</button>
+      <button class="mode-btn" id="btn-dauer" onclick="setMode('dauer')">Stunden direkt</button>
+    </div>
+
+    <!-- Panel: Von / Bis -->
+    <div class="time-panel visible" id="panel-vonbis">
+      <div class="time-row">
+        <div class="field">
+          <label>Von</label>
+          <input type="time" id="von" oninput="updateDuration()">
+        </div>
+        <div class="field">
+          <label>Bis</label>
+          <input type="time" id="bis" oninput="updateDuration()">
+        </div>
+      </div>
+      <div class="duration-badge" id="duration-badge"></div>
+    </div>
+
+    <!-- Panel: Stunden direkt -->
+    <div class="time-panel" id="panel-dauer">
+      <div class="stunden-grid" id="stunden-grid"></div>
+      <div class="duration-badge visible" id="dauer-badge" style="margin-top:10px">— Std gewählt</div>
+    </div>
+  </div>
+
+  <!-- Notiz -->
+  <div class="field" style="margin-top: 20px;">
+    <label>Notiz <span style="font-weight:300;text-transform:none;letter-spacing:0">(optional)</span></label>
+    <textarea id="notiz" placeholder="z.B. Konzept ausgearbeitet, Kundengespräch…"></textarea>
+  </div>
+
+  <button class="submit-btn" id="submit-btn" onclick="submitEntry()">Eintragen</button>
+  <div class="status" id="status"></div>
+
+</main>
+
+<script>
+  const API_URL = 'https://script.google.com/macros/s/AKfycbwwlotcugDHz6ug3jNorIwuJBbqmAR_8yEeDzefd4OSFaEF9p--qExRltbpC_G0G8tBPw/exec';
+
+  let selectedPerson = localStorage.getItem('yrd_person') || '';
+  let zeitModus = 'vonbis'; // 'vonbis' oder 'dauer'
+  let selectedStunden = null;
+
+  // Datum initialisieren
+  const today = new Date();
+  document.getElementById('datum').value = today.toISOString().split('T')[0];
+  document.getElementById('date-display').textContent =
+    today.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' });
+
+  // Gespeicherte Person wiederherstellen
+  if (selectedPerson) {
+    document.querySelectorAll('.chip').forEach(c => {
+      if (c.dataset.name === selectedPerson) c.classList.add('active');
+    });
+  }
+
+  function selectPerson(el) {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    selectedPerson = el.dataset.name;
+    localStorage.setItem('yrd_person', selectedPerson);
+  }
+
+  // Stunden-Buttons generieren (0.25 bis 12 in Viertelstunden)
+  function buildStundenGrid() {
+    const grid = document.getElementById('stunden-grid');
+    const werte = [];
+    for (let i = 0.25; i <= 12; i += 0.25) {
+      werte.push(Math.round(i * 100) / 100);
+    }
+    grid.innerHTML = werte.map(v => {
+      const label = v % 1 === 0 ? `${v}` : v.toString().replace('.', ',');
+      return `<button class="std-btn" data-val="${v}" onclick="selectStunden(this)">${label}</button>`;
+    }).join('');
+  }
+
+  buildStundenGrid();
+
+  function selectStunden(el) {
+    document.querySelectorAll('.std-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    selectedStunden = parseFloat(el.dataset.val);
+    const label = selectedStunden % 1 === 0
+      ? `${selectedStunden} Std`
+      : `${selectedStunden.toString().replace('.', ',')} Std`;
+    document.getElementById('dauer-badge').textContent = label;
+    // Scroll zum Button damit er sichtbar bleibt
+    el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  // Modus wechseln
+  function setMode(modus) {
+    zeitModus = modus;
+    document.getElementById('btn-vonbis').classList.toggle('active', modus === 'vonbis');
+    document.getElementById('btn-dauer').classList.toggle('active', modus === 'dauer');
+    document.getElementById('panel-vonbis').classList.toggle('visible', modus === 'vonbis');
+    document.getElementById('panel-dauer').classList.toggle('visible', modus === 'dauer');
+  }
+
+  // Dropdowns laden
+  async function loadConfig() {
+    try {
+      const res = await fetch(API_URL + '?action=getConfig');
+      const data = await res.json();
+      const pSelect = document.getElementById('projekt');
+      const tSelect = document.getElementById('taetigkeit');
+      pSelect.innerHTML = '<option value="">Projekt wählen…</option>';
+      tSelect.innerHTML = '<option value="">Tätigkeit wählen…</option>';
+      data.projekte.forEach(p => { pSelect.innerHTML += `<option value="${p}">${p}</option>`; });
+      data.taetigkeiten.forEach(t => { tSelect.innerHTML += `<option value="${t}">${t}</option>`; });
+      pSelect.classList.remove('loading');
+      tSelect.classList.remove('loading');
+    } catch (e) {
+      document.getElementById('projekt').innerHTML = '<option>⚠ Fehler beim Laden</option>';
+      document.getElementById('taetigkeit').innerHTML = '<option>⚠ Fehler beim Laden</option>';
+    }
+  }
+
+  loadConfig();
+
+  // Von/Bis Dauer berechnen
+  function updateDuration() {
+    const von = document.getElementById('von').value;
+    const bis = document.getElementById('bis').value;
+    const badge = document.getElementById('duration-badge');
+    if (!von || !bis) { badge.classList.remove('visible'); return; }
+    const [vh, vm] = von.split(':').map(Number);
+    const [bh, bm] = bis.split(':').map(Number);
+    const min = (bh * 60 + bm) - (vh * 60 + vm);
+    if (min <= 0) { badge.classList.remove('visible'); return; }
+    const h = Math.floor(min / 60);
+    const m = min % 60;
+    badge.textContent = h > 0 ? `${h} Std ${m > 0 ? m + ' Min' : ''}`.trim() : `${m} Min`;
+    badge.classList.add('visible');
+  }
+
+  // Eintrag absenden
+  async function submitEntry() {
+    const datum = document.getElementById('datum').value;
+    const projekt = document.getElementById('projekt').value;
+    const taetigkeit = document.getElementById('taetigkeit').value;
+    const notiz = document.getElementById('notiz').value;
+    const btn = document.getElementById('submit-btn');
+
+    if (!selectedPerson) { showStatus('error', 'Bitte Person auswählen.'); return; }
+    if (!datum) { showStatus('error', 'Bitte Datum auswählen.'); return; }
+    if (!projekt) { showStatus('error', 'Bitte Projekt auswählen.'); return; }
+    if (!taetigkeit) { showStatus('error', 'Bitte Tätigkeit auswählen.'); return; }
+
+    let von = '', bis = '', stunden = '';
+
+    if (zeitModus === 'vonbis') {
+      von = document.getElementById('von').value;
+      bis = document.getElementById('bis').value;
+      if (!von || !bis) { showStatus('error', 'Bitte Von und Bis eintragen.'); return; }
+    } else {
+      if (!selectedStunden) { showStatus('error', 'Bitte Stundenzahl auswählen.'); return; }
+      stunden = selectedStunden;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Wird eingetragen…';
+
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ datum, person: selectedPerson, projekt, taetigkeit, von, bis, stunden, notiz })
+      });
+      const data = await res.json();
+
+      if (data.status === 'ok') {
+        showStatus('success', `✓ Eingetragen — ${data.stunden} Std`);
+        document.getElementById('projekt').value = '';
+        document.getElementById('taetigkeit').value = '';
+        document.getElementById('von').value = '';
+        document.getElementById('bis').value = '';
+        document.getElementById('notiz').value = '';
+        document.getElementById('duration-badge').classList.remove('visible');
+        document.querySelectorAll('.std-btn').forEach(b => b.classList.remove('active'));
+        selectedStunden = null;
+        document.getElementById('dauer-badge').textContent = '— Std gewählt';
+      } else {
+        showStatus('error', 'Fehler: ' + data.message);
+      }
+    } catch (e) {
+      showStatus('error', 'Verbindungsfehler. Bitte nochmal versuchen.');
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Eintragen';
+  }
+
+  function showStatus(type, msg) {
+    const el = document.getElementById('status');
+    el.className = 'status ' + type;
+    el.textContent = msg;
+    el.style.display = 'block';
+    setTimeout(() => el.style.display = 'none', 4000);
+  }
+</script>
+</body>
+</html>
